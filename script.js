@@ -1,11 +1,6 @@
 /* =====================================================================
-   SCRIPT.JS: TỪ ĐÊM GIÁNG SINH ĐẾN BÌNH MINH SAO MAI — TUỔI 23
-   Cấu trúc gồm 5 khu vực rõ ràng để dễ dàng chỉnh sửa trong VS Code:
-   1. CONFIG: Toàn bộ nội dung chữ, ảnh, nhạc nền & thông số tương tác
-   2. STATE MACHINE: Quản lý 8 chặng hành trình & cường độ bình minh
-   3. CANVAS ENGINE: Hạt sao nền & pháo bụi sao vàng champagne
-   4. INTERACTIONS: Chạm sao, thổi nến, kéo năm, bắt đốm sáng, thẻ, vuốt ước, vân tay & PNG
-   5. INIT: Khởi tạo ứng dụng
+   SAO MAI • BIRTHDAY EXPERIENCE
+   Editable copy, media and interaction settings live in CONFIG below.
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -17,7 +12,8 @@ const CONFIG = {
     date: "25 • 12 • 2003",
     lead: "25/12 — cả thế giới đón Giáng sinh, còn nhà mình đón một ngôi sao.",
     emphasis: ["Giáng sinh", "một ngôi sao"],
-    hint: "Chạm vào ngôi sao",
+    hint: "Nhấn giữ ngôi sao để bắt đầu",
+    holdDurationMs: 1000,
   },
 
   // Chương 2: Bánh kem line-art & nghi thức thổi nến
@@ -28,41 +24,7 @@ const CONFIG = {
     climaxDurationMs: 1500,
   },
 
-  // Chương 3: Dòng thời gian kéo 2003 -> 2026
-  timeline: {
-    eyebrow: "Hành trình ánh sáng",
-    hint: "Kéo ngôi sao từ 2003 đến 2026",
-    doneHint: "Đã chạm tới cột mốc tuổi 23",
-    milestones: [
-      {
-        minYear: 2003,
-        badge: "Ngày chào đời",
-        note: "Đêm 25/12 năm ấy, gia đình mình đón thêm một ngôi sao mang tên Sao Mai.",
-      },
-      {
-        minYear: 2009,
-        badge: "Những mùa Noel nhỏ",
-        note: "Hồi còn bé xíu, đi đâu có bánh ngon hay quà Giáng sinh chị cũng nhớ phần em.",
-      },
-      {
-        minYear: 2015,
-        badge: "Tuổi học trò",
-        note: "Lớn hơn một chút, ít thể hiện ra ngoài nhưng lúc nào cũng âm thầm đứng sau lo cho em trai.",
-      },
-      {
-        minYear: 2021,
-        badge: "Ngưỡng cửa trưởng thành",
-        note: "Tự lập hơn, gánh vác nhiều hơn và luôn cố gắng hết sức trong từng lựa chọn.",
-      },
-      {
-        minYear: 2026,
-        badge: "Tròn 23 tuổi",
-        note: "25.12.2026 — Ánh bình minh đẹp nhất dành cho tuổi 23 vững vàng và bình an.",
-      },
-    ],
-  },
-
-  // Chương 4: Ba ngôi sao bình minh
+  // Tab 4: Ba ngôi sao bình minh
   orbs: {
     eyebrow: "Ba ngôi sao bình minh",
     defaultTag: "Chọn một ngôi sao",
@@ -90,7 +52,7 @@ const CONFIG = {
     ],
   },
 
-  // Chương 5: Lá thư chân thành từ em trai
+  // Tab 3: Lá thư chân thành từ em trai
   letter: {
     eyebrow: "Gửi chị Phạm Thị Sao Mai",
     title: "Rạng Đông Tuổi 23",
@@ -99,12 +61,14 @@ const CONFIG = {
     sign: "— Em trai của chị",
   },
 
-  // Chương 6: Ảnh kỷ niệm & 3 thẻ nhắn nhủ (gồm chi tiết hài hước nhà tài trợ)
+  // Tab 5: Ảnh kỷ niệm & 3 thẻ nhắn nhủ
   photo: {
     src: "assets/sister.jpg",
     alt: "Ảnh kỷ niệm của chị Phạm Thị Sao Mai",
     fallbackTitle: "Phạm Thị Sao Mai",
     fallbackSub: "25 • 12 • 2003 — 25 • 12 • 2026",
+    cardNextHint: "Chạm để mở lời nhắn tiếp theo →",
+    cardReplayHint: "Đã đọc đủ ba lời nhắn • Chạm để xem lại",
   },
 
   cards: [
@@ -125,17 +89,7 @@ const CONFIG = {
     },
   ],
 
-  // Chương 7: Chọn hoặc viết điều ước thả lên trời
-  wish: {
-    eyebrow: "Điều ước tuổi mới",
-    presets: [
-      "Bình an & bớt áp lực",
-      "Công việc rực rỡ tuổi 23",
-      "Quỹ tiêu vặt của em trai luôn ổn định",
-    ],
-  },
-
-  // Chương 8: Bưu thiếp lưu niệm & niêm phong vân tay
+  // Tab 6: Bưu thiếp lưu niệm & niêm phong vân tay
   postcard: {
     name: "Phạm Thị Sao Mai",
     dates: "25.12.2003 — 25.12.2026",
@@ -144,6 +98,26 @@ const CONFIG = {
     sealHint: "Nhấn giữ vân tay để niêm phong tuổi 23",
     sealHoldMs: 850,
     fileName: "SaoMai-23.png",
+  },
+
+  interface: {
+    introAria: "Nhấn giữ ngôi sao Sao Mai để bắt đầu",
+    cakeAria: "Nhấn giữ ngọn nến 0.8 giây để thổi tắt và ước tuổi 23",
+    continue: "Tiếp tục",
+    viewMemory: "Xem ảnh kỷ niệm",
+    viewPostcard: "Mở bưu thiếp tuổi 23",
+    storyAria: "Chạm để đọc lời nhắn tiếp theo",
+    age: "23",
+    dedication: "Dành tặng",
+    postcardEdition: "BIRTHDAY EDITION",
+    postcardNumber: "NO. 23",
+    sealed: "SEALED",
+    sealAria: "Nhấn giữ vân tay để niêm phong khoảnh khắc tuổi 23",
+    save: "Lưu tấm thiệp này",
+    saveLoading: "Đang tạo ảnh thiệp...",
+    saveUnavailable: "Đang tải công cụ lưu ảnh, vui lòng thử lại sau giây lát.",
+    saveError: "Không thể lưu tự động trên trình duyệt này, chị có thể chụp màn hình nhé.",
+    replay: "Xem lại từ đầu",
   },
 
   // Nhạc nền piano nhẹ tự động phát ngay từ cú chạm đầu tiên
@@ -155,20 +129,18 @@ const CONFIG = {
 };
 
 /* ---------------------------------------------------------------------
-   2. STATE MACHINE: QUẢN LÝ 8 CHẶNG & CƯỜNG ĐỘ BÌNH MINH
+   2. STATE MACHINE: SIX-TAB EXPERIENCE
    --------------------------------------------------------------------- */
 const AppState = {
   currentStep: 1,
   dawnStage: 0,
   isCandleBlown: false,
   isTransitioning: false,
-  timelineDone: false,
   caughtOrbs: new Set(),
   cardIndex: 0,
   hasViewedAllCards: false,
-  customWish: "",
-  wishLaunched: false,
   isSealed: false,
+  isStarCharging: false,
   audioStarted: false,
   audioAvailable: true,
   timers: [],
@@ -182,13 +154,6 @@ const DOM = {
   candleTrigger: document.getElementById("candle-trigger"),
   candleFlame: document.getElementById("candle-flame"),
   cakeHint: document.getElementById("cake-hint"),
-  timelineRange: document.getElementById("timeline-range"),
-  timelineFill: document.getElementById("timeline-fill"),
-  timelineYear: document.getElementById("timeline-year"),
-  timelineAge: document.getElementById("timeline-age"),
-  timelineNote: document.getElementById("timeline-note"),
-  timelineHint: document.getElementById("timeline-hint"),
-  step3Next: document.getElementById("step-3-next"),
   orbsArena: document.getElementById("orbs-arena"),
   orbsProgress: document.getElementById("orbs-progress"),
   orbRevealTag: document.getElementById("orb-reveal-tag"),
@@ -201,11 +166,7 @@ const DOM = {
   storyCardCounter: document.getElementById("story-card-counter"),
   storyCardBody: document.getElementById("story-card-body"),
   storyCardHint: document.getElementById("story-card-hint"),
-  step6Next: document.getElementById("step-6-next"),
-  wishChips: document.getElementById("wish-chips"),
-  wishLantern: document.getElementById("wish-lantern"),
-  wishInput: document.getElementById("wish-input"),
-  launchWishBtn: document.getElementById("launch-wish-btn"),
+  step5Next: document.getElementById("step-5-next"),
   postcardCapture: document.getElementById("postcard-capture"),
   postcardWishText: document.getElementById("postcard-wish-text"),
   sealGate: document.getElementById("seal-gate"),
@@ -216,6 +177,7 @@ const DOM = {
   saveFeedback: document.getElementById("save-feedback"),
   replayBtn: document.getElementById("replay-btn"),
   bgMusic: document.getElementById("bg-music"),
+  touchEffects: document.getElementById("touch-effects"),
 };
 
 // Hàm điều khiển hiệu ứng bụi sao từ Canvas Engine
@@ -287,7 +249,7 @@ function triggerCandleClimax() {
 
   const nextTimer = window.setTimeout(() => {
     DOM.body.classList.remove("is-candle-burst");
-    goToStep(5);
+    goToStep(3);
     AppState.isTransitioning = false;
   }, CONFIG.cake.climaxDurationMs);
 
@@ -295,7 +257,7 @@ function triggerCandleClimax() {
 }
 
 /**
- * Đặt lại toàn bộ hành trình 8 chương về Chương 1.
+ * Đặt lại toàn bộ hành trình sáu tab về Tab 1.
  */
 function resetExperience() {
   clearPendingTimers();
@@ -303,13 +265,11 @@ function resetExperience() {
 
   AppState.isTransitioning = false;
   AppState.isCandleBlown = false;
-  AppState.timelineDone = false;
   AppState.caughtOrbs.clear();
   AppState.cardIndex = 0;
   AppState.hasViewedAllCards = false;
-  AppState.customWish = "";
-  AppState.wishLaunched = false;
   AppState.isSealed = false;
+  AppState.isStarCharging = false;
 
   setDawnStage(0);
 
@@ -318,33 +278,19 @@ function resetExperience() {
   if (DOM.cakeHint) DOM.cakeHint.classList.remove("is-hidden");
   DOM.body.classList.remove("is-candle-dimming", "is-candle-burst");
 
-  // Reset Chương 3
-  if (DOM.timelineRange) {
-    DOM.timelineRange.value = "2003";
-    updateTimelineUI(2003);
-  }
-  if (DOM.timelineHint) DOM.timelineHint.textContent = CONFIG.timeline.hint;
-  unlockButton(DOM.step3Next, false);
+  DOM.starTrigger?.classList.remove("is-charging", "is-arrived");
+  DOM.body.classList.remove("is-star-charging", "is-star-arrived");
 
-  // Reset Chương 4
+  // Reset Tab 4
   renderOrbs();
   unlockButton(DOM.step4Next, false);
 
-  // Reset Chương 6
+  // Reset Tab 5
   renderSingleCard(false);
-  unlockButton(DOM.step6Next, false);
+  unlockButton(DOM.step5Next, false);
 
-  // Reset Chương 7
-  if (DOM.wishInput) DOM.wishInput.value = "";
-  if (DOM.wishLantern) {
-    DOM.wishLantern.classList.remove("is-launched", "is-dragging");
-    DOM.wishLantern.style.transform = "";
-  }
-  DOM.wishChips?.querySelectorAll(".wish-chip").forEach((c) => c.classList.remove("is-selected"));
-
-  // Reset Chương 8
+  // Reset Tab 6
   if (DOM.postcardCapture) DOM.postcardCapture.classList.remove("is-sealed");
-  if (DOM.postcardWishText) DOM.postcardWishText.textContent = CONFIG.postcard.wish;
   if (DOM.fingerprintBtn) DOM.fingerprintBtn.classList.remove("is-holding");
   if (DOM.sealGate) DOM.sealGate.classList.remove("is-hidden");
   if (DOM.postcardActions) DOM.postcardActions.classList.add("is-hidden");
@@ -411,6 +357,7 @@ function initStarfieldCanvas() {
         gravity: 0.042,
         drag: 0.975,
         rgb: palette[i % palette.length],
+        isSpark: i % 4 === 0,
       });
     }
   };
@@ -458,10 +405,22 @@ function initStarfieldCanvas() {
         continue;
       }
 
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${b.rgb}, ${Math.max(0, b.life).toFixed(3)})`;
-      ctx.fill();
+      const alpha = Math.max(0, b.life).toFixed(3);
+      if (b.isSpark) {
+        ctx.strokeStyle = `rgba(${b.rgb}, ${alpha})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(b.x - b.radius * 1.8, b.y);
+        ctx.lineTo(b.x + b.radius * 1.8, b.y);
+        ctx.moveTo(b.x, b.y - b.radius * 1.8);
+        ctx.lineTo(b.x, b.y + b.radius * 1.8);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${b.rgb}, ${alpha})`;
+        ctx.fill();
+      }
     }
 
     window.requestAnimationFrame(render);
@@ -472,8 +431,23 @@ function initStarfieldCanvas() {
   window.requestAnimationFrame(render);
 }
 
+function setupTouchFeedback() {
+  if (!DOM.touchEffects) return;
+
+  document.addEventListener("pointerdown", (event) => {
+    const ripple = document.createElement("span");
+    ripple.className = "touch-ripple";
+    ripple.style.left = `${event.clientX}px`;
+    ripple.style.top = `${event.clientY}px`;
+    DOM.touchEffects.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+
+    emitStarDustBurst(event.clientX, event.clientY, 5);
+  });
+}
+
 /* ---------------------------------------------------------------------
-   4. INTERACTIONS: ÂM THANH, NGÔI SAO, BÁNH KEM, TIMELINE, ĐỐM SÁNG, THẺ, ƯỚC & VÂN TAY
+   4. INTERACTIONS: SOUND, STAR CHARGE, CANDLE, ORBS, MEMORY CARDS & POSTCARD
    --------------------------------------------------------------------- */
 
 function hydrateFromConfig() {
@@ -501,8 +475,6 @@ function hydrateFromConfig() {
     introHint: CONFIG.intro.hint,
     cakeEyebrow: CONFIG.cake.eyebrow,
     cakeHint: CONFIG.cake.hint,
-    timelineEyebrow: CONFIG.timeline.eyebrow,
-    timelineHint: CONFIG.timeline.hint,
     orbsEyebrow: CONFIG.orbs.eyebrow,
     letterEyebrow: CONFIG.letter.eyebrow,
     letterTitle: CONFIG.letter.title,
@@ -510,7 +482,6 @@ function hydrateFromConfig() {
     letterSign: CONFIG.letter.sign,
     photoFallbackTitle: CONFIG.photo.fallbackTitle,
     photoFallbackSub: CONFIG.photo.fallbackSub,
-    wishEyebrow: CONFIG.wish.eyebrow,
     postcardName: CONFIG.postcard.name,
     postcardDates: CONFIG.postcard.dates,
     postcardWish: CONFIG.postcard.wish,
@@ -521,6 +492,17 @@ function hydrateFromConfig() {
   Object.entries(bindings).forEach(([key, value]) => {
     const el = document.querySelector(`[data-config="${key}"]`);
     if (el) el.textContent = value;
+  });
+
+  Object.entries(CONFIG.interface).forEach(([key, value]) => {
+    document.querySelectorAll(`[data-copy="${key}"]`).forEach((el) => {
+      el.textContent = value;
+    });
+  });
+
+  document.querySelectorAll("[data-copy-aria]").forEach((el) => {
+    const key = el.dataset.copyAria;
+    if (CONFIG.interface[key]) el.setAttribute("aria-label", CONFIG.interface[key]);
   });
 }
 
@@ -591,11 +573,57 @@ function setupAutoAudio() {
 function setupStarStep1() {
   if (!DOM.starTrigger) return;
 
-  DOM.starTrigger.addEventListener("click", () => {
-    if (AppState.currentStep !== 1 || AppState.isTransitioning) return;
-    ensureMusicPlaying();
-    goToStep(2);
+  let holdTimer = null;
+  const cancelCharge = () => {
+    if (!AppState.isStarCharging) return;
+    window.clearTimeout(holdTimer);
+    holdTimer = null;
+    AppState.isStarCharging = false;
+    DOM.body.classList.remove("is-star-charging");
+    DOM.starTrigger.classList.remove("is-charging");
+  };
+
+  const beginCharge = (event) => {
+    if (AppState.currentStep !== 1 || AppState.isTransitioning || AppState.isStarCharging) return;
+    if (event && event.button !== undefined && event.button !== 0) return;
+
+    AppState.isStarCharging = true;
+    DOM.body.classList.add("is-star-charging");
+    DOM.starTrigger.classList.add("is-charging");
+
+    holdTimer = window.setTimeout(() => {
+      holdTimer = null;
+      AppState.isStarCharging = false;
+      AppState.isTransitioning = true;
+      DOM.body.classList.remove("is-star-charging");
+      DOM.body.classList.add("is-star-arrived");
+      DOM.starTrigger.classList.remove("is-charging");
+      DOM.starTrigger.classList.add("is-arrived");
+
+      const rect = DOM.starTrigger.getBoundingClientRect();
+      emitStarDustBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 48);
+      const transitionTimer = window.setTimeout(() => {
+        DOM.body.classList.remove("is-star-arrived");
+        DOM.starTrigger.classList.remove("is-arrived");
+        AppState.isTransitioning = false;
+        goToStep(2);
+      }, 360);
+      AppState.timers.push(transitionTimer);
+    }, CONFIG.intro.holdDurationMs);
+  };
+
+  document.addEventListener("pointerdown", beginCharge, true);
+  window.addEventListener("pointerup", cancelCharge);
+  window.addEventListener("pointercancel", cancelCharge);
+  DOM.starTrigger.addEventListener("contextmenu", (event) => event.preventDefault());
+  DOM.starTrigger.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      beginCharge();
+    }
   });
+  DOM.starTrigger.addEventListener("keyup", cancelCharge);
+  DOM.starTrigger.addEventListener("blur", cancelCharge);
 }
 
 /**
@@ -660,44 +688,6 @@ function setupCandleRitual() {
 }
 
 /**
- * Chương 3: Cập nhật giao diện khi kéo thanh thời gian 2003 -> 2026.
- */
-function updateTimelineUI(year) {
-  const progress = ((year - 2003) / 23) * 100;
-  if (DOM.timelineYear) DOM.timelineYear.textContent = String(year);
-  if (DOM.timelineFill) DOM.timelineFill.style.width = `${progress}%`;
-
-  const milestones = CONFIG.timeline.milestones;
-  let activeMilestone = milestones[0];
-  for (let i = 0; i < milestones.length; i += 1) {
-    if (year >= milestones[i].minYear) {
-      activeMilestone = milestones[i];
-    }
-  }
-
-  if (DOM.timelineAge) DOM.timelineAge.textContent = activeMilestone.badge;
-  if (DOM.timelineNote) DOM.timelineNote.textContent = activeMilestone.note;
-
-  if (year >= 2026) {
-    AppState.timelineDone = true;
-    setDawnStage(2);
-    if (DOM.timelineHint) DOM.timelineHint.textContent = CONFIG.timeline.doneHint;
-    unlockButton(DOM.step3Next, true);
-  }
-}
-
-function setupTimeline() {
-  if (!DOM.timelineRange) return;
-  updateTimelineUI(2003);
-  unlockButton(DOM.step3Next, false);
-
-  DOM.timelineRange.addEventListener("input", (e) => {
-    const year = Number(e.target.value);
-    updateTimelineUI(year);
-  });
-}
-
-/**
  * Chương 4: Ba ngôi sao bình minh có vùng chạm cố định.
  */
 function renderOrbs() {
@@ -712,9 +702,9 @@ function renderOrbs() {
   if (DOM.orbRevealText) DOM.orbRevealText.textContent = CONFIG.orbs.defaultText;
 
   const initialPositions = [
-    { x: 24, y: 34, vx: 0.14, vy: 0.1 },
-    { x: 74, y: 38, vx: -0.12, vy: 0.13 },
-    { x: 50, y: 70, vx: 0.11, vy: -0.12 },
+    { x: 24, y: 34 },
+    { x: 74, y: 38 },
+    { x: 50, y: 70 },
   ];
 
   CONFIG.orbs.items.forEach((item, index) => {
@@ -791,8 +781,8 @@ function renderSingleCard(animate = true) {
     DOM.storyCardBody.textContent = current.message;
     DOM.storyCardHint.textContent =
       AppState.cardIndex < total - 1
-        ? "Chạm vào thẻ để xem tiếp →"
-        : "Đã xem hết • Chạm để đọc lại từ 1/3";
+        ? CONFIG.photo.cardNextHint
+        : CONFIG.photo.cardReplayHint;
   };
 
   if (!animate) {
@@ -811,15 +801,16 @@ function setupSingleCardInteraction() {
   if (!DOM.storyCard) return;
 
   renderSingleCard(false);
-  unlockButton(DOM.step6Next, false);
+  unlockButton(DOM.step5Next, false);
 
   const advanceCard = () => {
+    if (DOM.storyCard.classList.contains("is-switching")) return;
     const total = CONFIG.cards.length;
     AppState.cardIndex = (AppState.cardIndex + 1) % total;
 
     if (AppState.cardIndex === total - 1) {
       AppState.hasViewedAllCards = true;
-      unlockButton(DOM.step6Next, true);
+      unlockButton(DOM.step5Next, true);
     }
 
     renderSingleCard(true);
@@ -835,104 +826,10 @@ function setupSingleCardInteraction() {
 }
 
 /**
- * Chương 7: Chọn/viết điều ước & vuốt thả bay lên trời.
- */
-function launchWishToSky() {
-  if (AppState.wishLaunched || AppState.currentStep !== 7) return;
-  AppState.wishLaunched = true;
-
-  const entered = DOM.wishInput?.value.trim() || "";
-  AppState.customWish = entered;
-
-  if (DOM.postcardWishText) {
-    DOM.postcardWishText.textContent = entered
-      ? `“${entered}”`
-      : CONFIG.postcard.wish;
-  }
-
-  if (DOM.wishInput) DOM.wishInput.blur();
-  DOM.wishLantern?.classList.remove("is-dragging");
-  DOM.wishLantern?.classList.add("is-launched");
-
-  setDawnStage(4);
-  emitStarDustBurst(window.innerWidth * 0.5, window.innerHeight * 0.25, 70);
-
-  const timer = window.setTimeout(() => {
-    goToStep(8);
-  }, 650);
-  AppState.timers.push(timer);
-}
-
-function setupWishLantern() {
-  if (DOM.wishChips) {
-    DOM.wishChips.innerHTML = "";
-    CONFIG.wish.presets.forEach((preset) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "wish-chip";
-      chip.textContent = preset;
-
-      chip.addEventListener("click", () => {
-        DOM.wishChips.querySelectorAll(".wish-chip").forEach((c) => c.classList.remove("is-selected"));
-        chip.classList.add("is-selected");
-        if (DOM.wishInput) DOM.wishInput.value = preset;
-      });
-
-      DOM.wishChips.appendChild(chip);
-    });
-  }
-
-  if (DOM.wishInput) {
-    DOM.wishInput.addEventListener("blur", () => {
-      window.scrollTo(0, 0);
-    });
-  }
-
-  if (DOM.wishLantern) {
-    let startY = 0;
-    let dragging = false;
-    let deltaY = 0;
-
-    DOM.wishLantern.addEventListener("pointerdown", (e) => {
-      if (AppState.wishLaunched || e.target === DOM.wishInput) return;
-      dragging = true;
-      startY = e.clientY;
-      deltaY = 0;
-      DOM.wishLantern.classList.add("is-dragging");
-    });
-
-    window.addEventListener("pointermove", (e) => {
-      if (!dragging || AppState.wishLaunched) return;
-      deltaY = Math.min(0, e.clientY - startY);
-      DOM.wishLantern.style.transform = `translateY(${deltaY}px)`;
-    });
-
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      DOM.wishLantern.classList.remove("is-dragging");
-
-      if (deltaY <= -52) {
-        launchWishToSky();
-      } else {
-        DOM.wishLantern.style.transform = "";
-      }
-    };
-
-    window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
-  }
-
-  if (DOM.launchWishBtn) {
-    DOM.launchWishBtn.addEventListener("click", launchWishToSky);
-  }
-}
-
-/**
- * Chương 8: Nhấn giữ vân tay để niêm phong tuổi 23 & lưu ảnh bưu thiếp PNG.
+ * Tab 6: Nhấn giữ vân tay để niêm phong tuổi 23 & lưu ảnh bưu thiếp PNG.
  */
 function completeSealRitual() {
-  if (AppState.isSealed || AppState.currentStep !== 8) return;
+  if (AppState.isSealed || AppState.currentStep !== 6) return;
   AppState.isSealed = true;
 
   DOM.fingerprintBtn?.classList.remove("is-holding");
@@ -962,7 +859,7 @@ function setupFingerprintSeal() {
   DOM.fingerprintBtn.addEventListener("contextmenu", (e) => e.preventDefault());
 
   DOM.fingerprintBtn.addEventListener("pointerdown", (e) => {
-    if (AppState.currentStep !== 8 || AppState.isSealed) return;
+    if (AppState.currentStep !== 6 || AppState.isSealed) return;
     if (e.button !== undefined && e.button !== 0) return;
 
     cancelHold();
@@ -986,7 +883,7 @@ function setupFingerprintSeal() {
   DOM.fingerprintBtn.addEventListener("keydown", (e) => {
     if (
       (e.key === "Enter" || e.key === " ") &&
-      AppState.currentStep === 8 &&
+      AppState.currentStep === 6 &&
       !AppState.isSealed &&
       !holdTimer
     ) {
@@ -1019,12 +916,12 @@ function setupSavePostcard() {
 
   DOM.saveBtn.addEventListener("click", async () => {
     if (typeof window.html2canvas !== "function") {
-      DOM.saveFeedback.textContent = "Đang tải công cụ lưu ảnh, vui lòng thử lại sau giây lát.";
+      DOM.saveFeedback.textContent = CONFIG.interface.saveUnavailable;
       return;
     }
 
     DOM.saveBtn.disabled = true;
-    DOM.saveBtnText.textContent = "Đang tạo ảnh thiệp...";
+    DOM.saveBtnText.textContent = CONFIG.interface.saveLoading;
     DOM.saveFeedback.textContent = "";
 
     try {
@@ -1049,11 +946,10 @@ function setupSavePostcard() {
 
       DOM.saveFeedback.textContent = `Đã lưu tấm thiệp ${CONFIG.postcard.fileName}`;
     } catch (err) {
-      DOM.saveFeedback.textContent =
-        "Không thể lưu tự động trên trình duyệt này, chị có thể chụp màn hình nhé.";
+      DOM.saveFeedback.textContent = CONFIG.interface.saveError;
     } finally {
       DOM.saveBtn.disabled = false;
-      DOM.saveBtnText.textContent = "Lưu tấm thiệp này";
+      DOM.saveBtnText.textContent = CONFIG.interface.save;
     }
   });
 }
@@ -1065,13 +961,12 @@ function init() {
   hydrateFromConfig();
   setupAutoAudio();
   initStarfieldCanvas();
+  setupTouchFeedback();
   setupStarStep1();
   setupCandleRitual();
-  setupTimeline();
   renderOrbs();
   setupMemoryPhoto();
   setupSingleCardInteraction();
-  setupWishLantern();
   setupFingerprintSeal();
   setupNavigationButtons();
   setupSavePostcard();

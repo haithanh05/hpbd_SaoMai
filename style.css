@@ -1678,3 +1678,373 @@ body.is-candle-burst::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cinematic Liquid Glass treatment */
+:root {
+  --glass-dark: rgba(15, 23, 42, 0.25);
+  --glass-edge: rgba(255, 255, 255, 0.28);
+}
+
+.bg-night {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(52, 69, 111, 0.32), transparent 48%),
+    linear-gradient(160deg, #0d1429, #070b19 72%);
+}
+
+.bg-night::before,
+.bg-night::after {
+  position: absolute;
+  inset: -24%;
+  content: "";
+  opacity: 0.28;
+  filter: blur(40px);
+  mix-blend-mode: screen;
+  transform: translate3d(0, 0, 0);
+}
+
+.bg-night::before {
+  background:
+    radial-gradient(ellipse 20% 62% at 24% 42%, rgba(82, 102, 190, 0.38), transparent 72%),
+    radial-gradient(ellipse 17% 54% at 72% 35%, rgba(62, 126, 145, 0.23), transparent 74%),
+    radial-gradient(ellipse 18% 58% at 55% 78%, rgba(220, 167, 91, 0.14), transparent 75%);
+  animation: auroraDrift 26s ease-in-out infinite alternate;
+}
+
+.bg-night::after {
+  background:
+    radial-gradient(ellipse 30% 46% at 82% 72%, rgba(63, 83, 163, 0.2), transparent 73%),
+    radial-gradient(ellipse 24% 42% at 15% 82%, rgba(221, 164, 92, 0.12), transparent 75%);
+  animation: auroraDriftReverse 34s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDrift {
+  from { transform: translate(-2%, -1%) rotate(-5deg) scale(0.96); }
+  to { transform: translate(3%, 2%) rotate(5deg) scale(1.08); }
+}
+
+@keyframes auroraDriftReverse {
+  from { transform: translate(2%, 1%) rotate(7deg) scale(1.04); }
+  to { transform: translate(-3%, -2%) rotate(-6deg) scale(0.94); }
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 22px 48px rgba(0, 0, 0, 0.34);
+}
+
+.btn-primary {
+  min-height: 48px;
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(245, 208, 138, 0.12));
+  color: #fff7e7;
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    0 14px 34px rgba(0, 0, 0, 0.26);
+  transition:
+    transform 0.48s cubic-bezier(0.2, 1.5, 0.35, 1),
+    border-color 0.3s ease,
+    background 0.3s ease,
+    opacity 0.45s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.94);
+}
+
+.step-letter-layout,
+.step-memory-layout,
+.step-postcard-layout {
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.8dvh, 24px);
+}
+
+.step-memory-layout {
+  height: 100%;
+  justify-content: space-evenly;
+  gap: clamp(8px, 1.8dvh, 16px);
+}
+
+.step-postcard-layout {
+  gap: clamp(10px, 2dvh, 18px);
+}
+
+.milestone-date {
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.step-1-layout {
+  position: relative;
+  transition: filter 0.28s ease, transform 0.28s ease;
+}
+
+.step-1-layout > :not(.cinematic-comet) {
+  animation: introBlurToClear 0.9s both;
+}
+
+.step-1-layout .milestone-date { animation-delay: 1.1s; }
+.step-1-layout .intro-lead { animation-delay: 1.36s; }
+.step-1-layout .star-trigger-wrap { animation-delay: 1.62s; }
+.step-1-layout .tap-hint { animation-delay: 1.9s; }
+
+.intro-lead em {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  color: #f5d08a;
+  font-style: italic;
+  text-shadow: 0 0 20px rgba(245, 208, 138, 0.46);
+}
+
+.intro-lead em::after {
+  position: absolute;
+  inset: -20% auto -20% -70%;
+  width: 45%;
+  content: "";
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 245, 218, 0.7), transparent);
+  animation: textShimmer 5.4s ease-in-out 2.5s infinite;
+}
+
+@keyframes introBlurToClear {
+  from { opacity: 0; filter: blur(12px); transform: translateY(9px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+@keyframes textShimmer {
+  0%, 62% { left: -70%; }
+  88%, 100% { left: 140%; }
+}
+
+.cinematic-comet {
+  position: absolute;
+  top: 16%;
+  right: 12%;
+  width: 92px;
+  height: 2px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(245, 208, 138, 0.92));
+  filter: drop-shadow(0 0 8px rgba(245, 208, 138, 0.9));
+  animation: cometArrival 1.55s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.cinematic-comet::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  content: "";
+  border-radius: 50%;
+  background: #fff4d7;
+  transform: translateY(-50%);
+  box-shadow: 0 0 12px 4px rgba(245, 208, 138, 0.8);
+}
+
+@keyframes cometArrival {
+  0% { opacity: 0; transform: translate(35vw, -16vh) rotate(-35deg) scaleX(0.25); }
+  24% { opacity: 1; }
+  78% { opacity: 0.9; transform: translate(-23vw, 22vh) rotate(28deg) scaleX(1); }
+  100% { opacity: 0; transform: translate(-25vw, 24vh) rotate(28deg) scaleX(0.15); }
+}
+
+.star-trigger-wrap {
+  position: relative;
+  width: min(76vw, 274px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.star-trigger-wrap::before,
+.star-trigger-wrap::after,
+.star-orbit {
+  position: absolute;
+  inset: 9%;
+  content: "";
+  border: 1px solid rgba(245, 208, 138, 0.14);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.star-trigger-wrap::before {
+  background: radial-gradient(circle at 50% 0%, #fff1c8 0 1.5px, transparent 3px);
+  transform: rotateX(63deg) rotateZ(-8deg);
+  animation: orbitalSpin 29s linear infinite;
+}
+
+.star-trigger-wrap::after {
+  inset: 2%;
+  border-color: rgba(211, 224, 255, 0.1);
+  background: radial-gradient(circle at 98% 52%, rgba(255, 255, 255, 0.9) 0 1px, transparent 3px);
+  transform: rotateX(70deg) rotateZ(52deg);
+  animation: orbitalSpinReverse 37s linear infinite;
+}
+
+.star-orbit-third {
+  inset: 17%;
+  border-color: rgba(245, 208, 138, 0.1);
+  background: radial-gradient(circle at 0% 50%, #f5d08a 0 1px, transparent 3px);
+  transform: rotateX(75deg) rotateZ(-38deg);
+  animation: orbitalSpin 44s linear infinite;
+}
+
+@keyframes orbitalSpin { to { rotate: 360deg; } }
+@keyframes orbitalSpinReverse { to { rotate: -360deg; } }
+
+.star-trigger {
+  position: relative;
+  z-index: 1;
+  width: 150px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  touch-action: none;
+  transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.3, 1), filter 0.4s ease;
+}
+
+.morning-star-svg {
+  width: 120px;
+  height: 120px;
+  animation: starPulse 3.2s ease-in-out infinite;
+}
+
+.star-trigger.is-charging .morning-star-svg {
+  animation: starChargeSpin 0.8s linear infinite;
+  filter: drop-shadow(0 0 32px rgba(245, 208, 138, 0.95));
+}
+
+.star-trigger.is-charging {
+  transform: scale(0.94);
+  filter: brightness(1.38);
+}
+
+body.is-star-charging .star-trigger-wrap::before,
+body.is-star-charging .star-trigger-wrap::after,
+body.is-star-charging .star-orbit {
+  animation-duration: 0.8s;
+  border-color: rgba(245, 208, 138, 0.48);
+}
+
+body.is-star-arrived .step-1-layout {
+  filter: brightness(1.65);
+  transform: scale(1.025);
+  transition: filter 0.28s ease, transform 0.28s ease;
+}
+
+@keyframes starChargeSpin {
+  to { transform: rotate(360deg) scale(1.08); }
+}
+
+.cake-balloons {
+  position: absolute;
+  inset: 12% 0 auto;
+  height: 38%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cake-balloons span {
+  position: absolute;
+  top: var(--balloon-top);
+  left: var(--balloon-x);
+  width: 34px;
+  height: 44px;
+  border: 1px solid rgba(255, 236, 195, 0.24);
+  border-radius: 50% 50% 46% 46%;
+  background:
+    radial-gradient(ellipse at 32% 24%, rgba(255, 255, 255, 0.28), transparent 30%),
+    radial-gradient(ellipse at 45% 45%, rgba(245, 208, 138, 0.13), rgba(15, 23, 42, 0.04) 72%);
+  box-shadow: inset 4px 2px 9px rgba(255, 255, 255, 0.08), 0 0 18px rgba(245, 208, 138, 0.08);
+  animation: balloonSway 5.2s ease-in-out var(--balloon-delay) infinite alternate;
+}
+
+.cake-balloons span::before {
+  position: absolute;
+  right: 2px;
+  bottom: -34px;
+  width: 1px;
+  height: 32px;
+  content: "";
+  background: linear-gradient(rgba(245, 208, 138, 0.32), transparent);
+}
+
+.cake-balloons span:nth-child(1) { --balloon-top: 0; --balloon-x: 12%; --balloon-delay: -1s; }
+.cake-balloons span:nth-child(2) { --balloon-top: 20%; --balloon-x: 80%; --balloon-delay: -3s; transform: scale(0.8); }
+.cake-balloons span:nth-child(3) { --balloon-top: 10%; --balloon-x: 48%; --balloon-delay: -2s; transform: scale(0.65); opacity: 0.55; }
+
+@keyframes balloonSway {
+  from { translate: -5px 8px; rotate: -5deg; }
+  to { translate: 7px -10px; rotate: 5deg; }
+}
+
+.dawn-orb::before {
+  animation: starGlimmer 3.4s ease-in-out infinite, starDrift 4.8s ease-in-out infinite;
+}
+
+@keyframes starDrift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+
+.touch-effects {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.touch-ripple {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 239, 199, 0.72);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(245, 208, 138, 0.3), inset 0 0 8px rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: touchRipple 0.78s cubic-bezier(0.12, 0.68, 0.28, 1) forwards;
+}
+
+@keyframes touchRipple {
+  0% { opacity: 0.86; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5); }
+}
+
+.postcard {
+  background-color: #0f172a;
+  isolation: isolate;
+}
+
+.step-memory-layout .sister-photo {
+  object-position: center 20%;
+}
+
+@media (max-height: 700px) {
+  .step-memory-layout { gap: 7px; }
+  .step-memory-layout .photo-frame { height: min(25dvh, 176px); }
+  .star-trigger-wrap { width: min(68vw, 230px); }
+}
